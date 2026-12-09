@@ -1,7 +1,7 @@
-import { Disc, Flame, Languages, Orbit, Sparkles } from 'lucide-react';
+import { Disc, Flame, Languages, Orbit, Sparkles, Wrench } from 'lucide-react';
 import { useLocale } from '../core/i18n';
 
-export type LabId = 'sun-earth-moon' | 'big-bang' | 'black-hole';
+export type LabId = 'sun-earth-moon' | 'big-bang' | 'black-hole' | 'space-station';
 
 interface HubHeaderProps {
   activeLab: LabId;
@@ -42,6 +42,13 @@ export function HubHeader({ activeLab, onSelectLab }: HubHeaderProps) {
         >
           <Disc size={13} />
           <span>{t.hub.lab3}</span>
+        </button>
+        <button
+          className={`nav-pill ${activeLab === 'space-station' ? 'active' : ''}`}
+          onClick={() => onSelectLab('space-station')}
+        >
+          <Wrench size={13} />
+          <span>{t.hub.lab4}</span>
         </button>
         <button
           className="nav-pill"

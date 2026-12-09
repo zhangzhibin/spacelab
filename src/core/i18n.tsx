@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { EclipseKind, MoonPhaseKey, SeasonKey, TideKind } from './astro-sim';
 import type { EpochId } from './bigbang-sim';
 import type { BHStageId, RemnantKind } from './blackhole-sim';
+import type { GameStatus, ModuleKind } from './station-sim';
+import type { KnowledgeRuleId } from '../labs/space-station/knowledge';
 
 export type Locale = 'zh' | 'en';
 
@@ -37,6 +39,7 @@ export interface Dictionary {
     lab1: string;
     lab2: string;
     lab3: string;
+    lab4: string;
     navAria: string;
   };
   telemetry: {
@@ -189,6 +192,33 @@ export interface Dictionary {
     stages: Record<BHStageId, { shortTitle: string; title: string; summary: string; tip: string }>;
     missions: Record<string, MissionCopy>;
   };
+  station: {
+    heading: string;
+    goalBanner: string;
+    sunlightTag: string;
+    eclipseTag: string;
+    orbitCounter: string;
+    budgetLabel: string;
+    scienceLabel: string;
+    powerLabel: string;
+    batteryLabel: string;
+    tempLabel: string;
+    o2Label: string;
+    altLabel: string;
+    crewLabel: string;
+    propellantLabel: string;
+    buildHeading: string;
+    dockHint: string;
+    reboostBtn: string;
+    reboostNoFuel: string;
+    pause: string;
+    play: string;
+    reset: string;
+    rulesHeading: string;
+    modules: Record<ModuleKind, { name: string; stat: string; tip: string }>;
+    rules: Record<KnowledgeRuleId, { title: string; desc: string }>;
+    debrief: Record<Exclude<GameStatus, 'playing'>, { title: string; summary: string; lesson: string }>;
+  };
 }
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -201,6 +231,7 @@ export const MESSAGES: Record<Locale, Dictionary> = {
       lab1: '01 · 日月地三体关系',
       lab2: '02 · 大爆炸到地球诞生',
       lab3: '03 · 黑洞的诞生',
+      lab4: '04 · 空间站建设',
       navAria: '科普实验导航',
     },
     telemetry: {
@@ -595,6 +626,89 @@ export const MESSAGES: Record<Locale, Dictionary> = {
         },
       },
     },
+    station: {
+      heading: '轨道空间站遥测',
+      goalBanner: '通关目标：达成 100 科研点并安全度过至少 2 圈近地轨道昼夜循环',
+      sunlightTag: '光照区 · 太阳能发电中',
+      eclipseTag: '地球阴影区 · 太阳能归零！',
+      orbitCounter: '已完成圈数',
+      budgetLabel: '发射预算',
+      scienceLabel: '科研进度',
+      powerLabel: '净电力',
+      batteryLabel: '蓄电池余量',
+      tempLabel: '舱内温度',
+      o2Label: '氧气储备',
+      altLabel: '轨道高度',
+      crewLabel: '宇航员 / 实验舱',
+      propellantLabel: '推进剂',
+      buildHeading: '选择舱段 → 点击画布绿色对接口安装',
+      dockHint: '点击发光绿色对接口对接舱段 · 每达成 25/50/75 科研点自动获批 $22M 科研拨款',
+      reboostBtn: '点火抬升轨道 (+32 km)',
+      reboostNoFuel: '燃料不足（需安装推进舱）',
+      pause: '暂停轨道',
+      play: '继续运行',
+      reset: '重新建造',
+      rulesHeading: '已掌握的航天工程法则',
+      modules: {
+        core: { name: '天和核心舱', stat: '初始中枢 · 1 人', tip: '自带少量供电、散热与生保，提供 4 个初始对接口' },
+        solar: { name: '太阳能翼', stat: '+9 kW · 高阻力', tip: '仅在光照区发电！面积大，会显著加快轨道大气阻力衰减' },
+        battery: { name: '蓄电池舱', stat: '+55 kWh · +1.2热', tip: '白天蓄电、地影区放电保命，空间站撑过黑夜的关键' },
+        radiator: { name: '红外散热翼', stat: '-8.5 kWth 散热', tip: '太空真空无空气对流，必须靠红外辐射板把舱内废热排向宇宙' },
+        eclss: { name: '生保节点舱', stat: '+4.5 O₂ · -2.2 kW', tip: '循环再生氧气与水，支撑更多宇航员驻留' },
+        habitat: { name: '宇航员居住舱', stat: '+2 宇航员 · 耗氧', tip: '增加驻留宇航员，让科学实验舱满载运转' },
+        lab: { name: '科学实验舱', stat: '+4.2 科研/s · 高热', tip: '每座需 2 名宇航员、耗电 3.6 kW 并产生大量废热' },
+        thruster: { name: '推进补给舱', stat: '+45 燃料 · 解锁抬轨', tip: '补充推进剂并支持点击“点火抬升轨道”对抗大气阻力' },
+      },
+      rules: {
+        'eclipse-battery': {
+          title: '① 地影断电与蓄电池',
+          desc: '成功用蓄电池安全撑过一整次地球阴影区（太阳能发电为 0 kW）。',
+        },
+        'vacuum-radiator': {
+          title: '② 真空绝热与红外散热',
+          desc: '太空没有空气对流，利用红外散热翼把高温舱段成功降回安全温区。',
+        },
+        'eclss-balance': {
+          title: '③ 生命维持与人力配比',
+          desc: '配齐居住舱、生保舱与实验舱，让驻留宇航员在氧气正循环下开展科研。',
+        },
+        'orbital-drag': {
+          title: '④ 高层大气阻力与抬轨',
+          desc: '体验大型太阳翼带来的轨道衰减，并用推进舱点火完成一次轨道抬升。',
+        },
+        'modular-science': {
+          title: '⑤ 建成可持续轨道实验室',
+          desc: '平衡五大子系统并达到 100 科研点与 2 圈轨道运行，赢得建造胜利！',
+        },
+      },
+      debrief: {
+        won: {
+          title: '轨道空间站建成 · 任务大获全胜！',
+          summary: '你的空间站成功平衡了光照/地影供电、真空散热、生保循环与大气阻力抬轨，成为长期运行的太空前哨！',
+          lesson: '核心工程启示：真实空间站（如国际空间站与天宫空间站）正是能量、热控、生保与轨道力学四者精密耦合的杰作。',
+        },
+        'lost-power': {
+          title: '地影断电失联 · 任务失败',
+          summary: '空间站进入地球阴影区后太阳能发电归零，蓄电池电量耗尽导致全站停摆。',
+          lesson: '航天物理复盘：近地轨道每 90 分钟就有约 35 分钟在地球阴影中，必须搭配足够的「蓄电池舱」渡过黑夜。',
+        },
+        'lost-heat': {
+          title: '真空热失控 · 任务失败',
+          summary: '实验舱与设备持续产热导致舱内温度突破 92°C 临界线。',
+          lesson: '航天物理复盘：太空是真空保温瓶，没有空气对流帮你降温！高功耗舱段必须配「红外散热翼」向外辐射排热。',
+        },
+        'lost-o2': {
+          title: '环控生保氧气耗尽 · 任务失败',
+          summary: '驻留宇航员消耗的氧气超过了生保系统再生速度，舱内供氧告罄。',
+          lesson: '航天物理复盘：扩建居住舱增加人手前，务必同步增加「生保节点舱（ECLSS）」并确保其不断电。',
+        },
+        'lost-orbit': {
+          title: '轨道衰减坠入大气层 · 任务失败',
+          summary: '稀薄高层大气阻力不断拖慢空间站，高度跌破 330 km 再入烧毁。',
+          lesson: '航天物理复盘：400 km 轨道并非绝对真空，大片太阳能翼会显著增大迎风阻力，必须装「推进补给舱」定期点火抬升轨道。',
+        },
+      },
+    },
   },
 
   en: {
@@ -604,6 +718,7 @@ export const MESSAGES: Record<Locale, Dictionary> = {
       lab1: '01 · Sun–Earth–Moon',
       lab2: '02 · Big Bang → Earth',
       lab3: '03 · Birth of a Black Hole',
+      lab4: '04 · Station Builder',
       navAria: 'SpaceLab navigation',
     },
     telemetry: {
@@ -995,6 +1110,89 @@ export const MESSAGES: Record<Locale, Dictionary> = {
           title: '5. Feed Companion Gas (Spaghettification)',
           hint: 'Click "Feed Companion Gas" to trigger tidal spiral infall & brighter jets',
           fact: 'Unlocked: Black holes emit no light themselves, yet superheated accretion disks shine brilliantly.',
+        },
+      },
+    },
+    station: {
+      heading: 'Station Telemetry',
+      goalBanner: 'Goal: Reach 100 Science Points & survive at least 2 full LEO Day/Eclipse orbits',
+      sunlightTag: 'Sunlight · Solar Active',
+      eclipseTag: 'Earth Eclipse · Solar 0 kW!',
+      orbitCounter: 'Orbits',
+      budgetLabel: 'Budget',
+      scienceLabel: 'Science',
+      powerLabel: 'Net Power',
+      batteryLabel: 'Battery',
+      tempLabel: 'Thermal',
+      o2Label: 'Oxygen',
+      altLabel: 'Altitude',
+      crewLabel: 'Crew / Labs',
+      propellantLabel: 'Fuel',
+      buildHeading: 'Pick Module → Click Green Port',
+      dockHint: 'Click any glowing green port to dock · Earn +$22M research grants at 25 / 50 / 75 SP',
+      reboostBtn: 'Fire Reboost (+32 km)',
+      reboostNoFuel: 'Low Fuel (Add Thruster)',
+      pause: 'Pause',
+      play: 'Resume',
+      reset: 'Restart',
+      rulesHeading: 'Engineering Laws Mastered',
+      modules: {
+        core: { name: 'Core Hub', stat: 'Starter · 1 Crew', tip: 'Base power, O2 & 4 initial docking ports' },
+        solar: { name: 'Solar Array', stat: '+9 kW · High Drag', tip: 'Sunlight only! Large wings increase upper-atmosphere drag' },
+        battery: { name: 'Battery Bank', stat: '+55 kWh · +1.2 Heat', tip: 'Stores daytime power to survive Earth eclipses' },
+        radiator: { name: 'IR Radiator', stat: '-8.5 kWth Cooling', tip: 'Rejects trapped heat via infrared radiation in vacuum' },
+        eclss: { name: 'ECLSS O₂ Node', stat: '+4.5 O₂ · -2.2 kW', tip: 'Recycles air & water for a growing astronaut crew' },
+        habitat: { name: 'Crew Habitat', stat: '+2 Crew · Uses O₂', tip: 'Houses astronauts needed to staff Science Labs' },
+        lab: { name: 'Science Lab', stat: '+4.2 SP/s · Hot!', tip: 'Needs 2 crew, 3.6 kW power, and heavy thermal cooling' },
+        thruster: { name: 'Thruster Port', stat: '+45 Fuel · Reboost', tip: 'Adds propellant so you can fire Reboost against orbital drag' },
+      },
+      rules: {
+        'eclipse-battery': {
+          title: '1. Eclipse Blackout & Batteries',
+          desc: 'Survive a full Earth-shadow pass where solar power drops to 0 kW.',
+        },
+        'vacuum-radiator': {
+          title: '2. Vacuum Thermos & Radiators',
+          desc: 'Cool down a heating station using infrared thermal radiators.',
+        },
+        'eclss-balance': {
+          title: '3. Crew & ECLSS Life Support',
+          desc: 'Staff a Science Lab with astronauts while keeping positive O2 recycling.',
+        },
+        'orbital-drag': {
+          title: '4. Atmospheric Drag & Reboost',
+          desc: 'Counter LEO drag by firing a Thruster Reboost burn.',
+        },
+        'modular-science': {
+          title: '5. Self-Sustaining Orbital Lab',
+          desc: 'Balance every subsystem to hit 100 SP & 2 orbits for victory!',
+        },
+      },
+      debrief: {
+        won: {
+          title: 'Orbital Station Complete · Victory!',
+          summary: 'Your station mastered eclipse power, vacuum cooling, crew life support, and orbital drag!',
+          lesson: 'Key Insight: Real space stations like ISS and Tiangong are tight balancing acts between power, heat, oxygen, and drag.',
+        },
+        'lost-power': {
+          title: 'Eclipse Blackout · Mission Failed',
+          summary: 'Solar output dropped to 0 kW in Earth’s shadow and batteries ran dry.',
+          lesson: 'Physics Debrief: LEO stations spend ~40% of every 90-min orbit in darkness — always pair Solar Arrays with Battery Banks!',
+        },
+        'lost-heat': {
+          title: 'Vacuum Thermal Meltdown · Mission Failed',
+          summary: 'Trapped waste heat pushed cabin temperatures past 92°C.',
+          lesson: 'Physics Debrief: Vacuum has zero air convection! High-power labs require Infrared Radiators to dump heat into space.',
+        },
+        'lost-o2': {
+          title: 'Life Support O₂ Depleted · Mission Failed',
+          summary: 'Astronaut oxygen consumption exceeded ECLSS recycling capacity.',
+          lesson: 'Physics Debrief: Before expanding Crew Habitats, dock enough powered ECLSS Life Support nodes.',
+        },
+        'lost-orbit': {
+          title: 'Atmospheric Re-entry · Mission Failed',
+          summary: 'Residual thermosphere drag pulled your station below 330 km.',
+          lesson: 'Physics Debrief: Even at 400 km, large solar wings experience drag — dock a Thruster module and fire Reboost burns regularly!',
         },
       },
     },

@@ -4,11 +4,13 @@ import { HubHeader, type LabId } from './components/HubHeader';
 import { SunEarthMoonLab } from './labs/sun-earth-moon/SunEarthMoonLab';
 import { BigBangLab } from './labs/big-bang/BigBangLab';
 import { BlackHoleLab } from './labs/black-hole/BlackHoleLab';
+import { SpaceStationLab } from './labs/space-station/SpaceStationLab';
 
 function initialLabFromHash(): LabId {
   if (typeof window !== 'undefined') {
     if (window.location.hash === '#big-bang') return 'big-bang';
     if (window.location.hash === '#black-hole') return 'black-hole';
+    if (window.location.hash === '#space-station') return 'space-station';
   }
   return 'sun-earth-moon';
 }
@@ -35,8 +37,10 @@ export default function App() {
           <SunEarthMoonLab />
         ) : activeLab === 'big-bang' ? (
           <BigBangLab />
-        ) : (
+        ) : activeLab === 'black-hole' ? (
           <BlackHoleLab />
+        ) : (
+          <SpaceStationLab />
         )}
       </div>
     </I18nProvider>
